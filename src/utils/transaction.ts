@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { pool } from "../config/db";
 
-// Runs `work` inside a database transaction (BEGIN ... COMMIT / ROLLBACK).
+
 export const withTransaction = async <T>(
   work: (client: PoolClient) => Promise<T>,
 ): Promise<T> => {

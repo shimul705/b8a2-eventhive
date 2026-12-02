@@ -6,7 +6,6 @@ import { AppError } from "../../utils/AppError";
 import type { LoginInput, SignupInput } from "./auth.validation";
 
 const SALT_ROUNDS = 10;
-// Used to keep response time similar when the email does not exist.
 const DUMMY_HASH = bcrypt.hashSync("dummy-password", SALT_ROUNDS);
 
 const signup = async (payload: SignupInput) => {
@@ -43,7 +42,6 @@ const login = async (payload: LoginInput) => {
     user ? user.password : DUMMY_HASH,
   );
 
-  // Same message for unknown email and wrong password
   if (!user || !passwordMatches) {
     throw new AppError(401, "Invalid email or password");
   }

@@ -7,7 +7,6 @@ import { USER_ROLE, type Role } from "../types";
 const isRole = (value: unknown): value is Role =>
   value === USER_ROLE.attendee || value === USER_ROLE.organizer;
 
-// Accepts both `Authorization: Bearer <token>` and `Authorization: <token>`.
 const extractToken = (header: string | undefined): string | null => {
   if (!header) return null;
   const value = header.trim();
@@ -17,7 +16,6 @@ const extractToken = (header: string | undefined): string | null => {
   return token.length > 0 && !/\s/.test(token) ? token : null;
 };
 
-// Authentication: verifies the JWT and attaches { id, role } to req.user.
 export const authenticate = (
   req: Request,
   _res: Response,
@@ -47,18 +45,17 @@ export const authenticate = (
   next();
 };
 
-// Authorization (RBAC): must run after `authenticate`.
 export const authorize =
   (...roles: Role[]) =>
-  (req: Request, _res: Response, next: NextFunction) => {
-    if (!req.user) {
-      throw new AppError(401, "Unauthorized: authentication required");
-    }
-    if (!roles.includes(req.user.role)) {
-      throw new AppError(
-        403,
-        "Forbidden: you do not have permission to perform this action",
-      );
-    }
-    next();
-  };
+    (req: Request, _res: Response, next: NextFunction) => {
+      if (!req.user) {
+        throw new AppError(401, "Unauthorized: authentication required");
+      }
+      if (!roles.includes(req.user.role)) {
+        throw new AppError(
+          403,
+          "Forbidden: you do not have permission to perform this action",
+        );
+      }
+      next();
+    };

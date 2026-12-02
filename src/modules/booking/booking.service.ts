@@ -11,7 +11,6 @@ const createBooking = async (user: AuthUser, payload: CreateBookingInput) =>
   withTransaction(async (client) => {
     const { event_id, tickets_booked } = payload;
 
-    // 1. Find the event (row lock => no overselling under concurrent requests)
     const found = await client.query(
       `SELECT id, organizer_id, date, available_seats, price,
               (date <= NOW()) AS has_passed
@@ -23,22 +22,18 @@ const createBooking = async (user: AuthUser, payload: CreateBookingInput) =>
     const event = found.rows[0];
     if (!event) throw new AppError(404, "Event not found");
 
-    // 2. Organizers cannot book their own events
     if (event.organizer_id === user.id) {
       throw new AppError(403, "Organizers cannot book tickets for their own events");
     }
 
-    // 3. Event must not have passed
     if (event.has_passed) {
       throw new AppError(400, "Cannot book tickets for an event that has already passed");
     }
 
-    // 4. Enough seats?
     if (event.available_seats < tickets_booked) {
       throw new AppError(400, "Insufficient available seats for this event");
     }
 
-    // 5 & 6. Decrement seats and create the booking (total_price = price * tickets)
     await client.query(
       `UPDATE events
           SET available_seats = available_seats - $1::int,
@@ -96,7 +91,6 @@ const cancelBooking = async (bookingId: number, user: AuthUser) =>
       throw new AppError(403, "Forbidden: you can only cancel your own bookings");
     }
 
-    // Lock event first, then booking (same order as createBooking => no deadlocks)
     const eventResult = await client.query(
       `SELECT id, (date <= NOW()) AS has_passed FROM events WHERE id = $1 FOR UPDATE`,
       [found.event_id],
@@ -109,12 +103,10 @@ const cancelBooking = async (bookingId: number, user: AuthUser) =>
     const booking = bookingResult.rows[0];
     if (!event || !booking) throw new AppError(404, "Booking not found");
 
-    // 2. Already cancelled?
     if (booking.status === "cancelled") {
       throw new AppError(409, "Booking is already cancelled");
     }
 
-    // 3. Event already started/passed?
     if (event.has_passed) {
       throw new AppError(
         400,
@@ -122,7 +114,6 @@ const cancelBooking = async (bookingId: number, user: AuthUser) =>
       );
     }
 
-    // 4. Cancel and return the seats
     const updated = await client.query(
       `UPDATE bookings
           SET status = 'cancelled', updated_at = NOW()

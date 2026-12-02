@@ -2,7 +2,6 @@ import type { NextFunction, Request, Response } from "express";
 import type { ZodType } from "zod";
 import { AppError, type FieldError } from "../utils/AppError";
 
-// Validates (and sanitises) req.body with a Zod schema.
 export const validateBody =
   (schema: ZodType) => (req: Request, _res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body ?? {});

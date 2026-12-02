@@ -19,8 +19,6 @@ const send = (
   res.status(status).json(body);
 };
 
-// Centralised error handler (4 arguments => Express treats it as error middleware).
-// Express 5 forwards rejected promises from async handlers here automatically.
 export const errorHandler = (
   err: unknown,
   _req: Request,
@@ -50,7 +48,6 @@ export const errorHandler = (
     constraint?: string;
   };
 
-  // Malformed JSON / body-parser errors
   if (e.type === "entity.parse.failed") {
     return send(res, 400, "Invalid JSON in request body");
   }
@@ -58,7 +55,6 @@ export const errorHandler = (
     return send(res, e.status, "Invalid request");
   }
 
-  // PostgreSQL errors (never leak raw SQL errors to the client)
   switch (e.code) {
     case "23505": // unique_violation
       return send(res, 409, "Resource already exists");

@@ -4,7 +4,6 @@ import { parseId } from "../../utils/parseId";
 import sendResponse from "../../utils/sendResponse";
 import { eventService } from "./event.service";
 
-// req.user is always set by the `authenticate` middleware on protected routes.
 const currentUser = (req: Request) => {
   if (!req.user) throw new AppError(401, "Unauthorized");
   return req.user;

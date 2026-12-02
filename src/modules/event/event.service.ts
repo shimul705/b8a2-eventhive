@@ -7,8 +7,6 @@ import type { CreateEventInput, UpdateEventInput } from "./event.validation";
 const EVENT_COLUMNS = `id, title, description, category, date, location,
   total_seats, available_seats, price, organizer_id, created_at, updated_at`;
 
-// Columns a client may change through PATCH (whitelist => safe to put in SQL text;
-// the values themselves are always passed as $n parameters).
 const UPDATABLE_FIELDS = [
   "title",
   "description",
@@ -91,7 +89,6 @@ const updateEvent = async (
   payload: UpdateEventInput,
 ) =>
   withTransaction(async (client) => {
-    // Lock the event row so concurrent bookings cannot change seats meanwhile.
     const found = await client.query(
       `SELECT id, organizer_id, available_seats FROM events WHERE id = $1 FOR UPDATE`,
       [id],
@@ -113,7 +110,6 @@ const updateEvent = async (
       }
     }
 
-    // Seat adjustment: available_seats = new_total_seats - tickets already sold
     if (payload.total_seats !== undefined) {
       const sold = await client.query(
         `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
@@ -168,7 +164,6 @@ const deleteEvent = async (id: number, user: AuthUser) =>
       );
     }
 
-    // Remaining cancelled bookings are removed by ON DELETE CASCADE.
     await client.query(`DELETE FROM events WHERE id = $1`, [id]);
   });
 

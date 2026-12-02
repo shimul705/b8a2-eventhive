@@ -12,7 +12,6 @@ const text = (label: string, max: number) =>
 const ISO_LIKE =
   /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 
-// Accepts ISO-8601 date strings and normalises them to a UTC ISO string.
 const date = z
   .string("Date is required")
   .trim()

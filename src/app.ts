@@ -11,7 +11,7 @@ const app: Application = express();
 app.use(cors());
 app.use(express.json());
 
-// Make sure the tables exist before serving any request (runs once per process).
+
 app.use(async (_req: Request, _res: Response, next: NextFunction) => {
   try {
     await initDB();
@@ -34,7 +34,7 @@ app.use("/api/v1/events", eventRoute);
 app.use("/api/v1/bookings", bookingRoute);
 
 app.use(notFoundHandler);
-// Global error handling middleware (must be registered last)
+
 app.use(errorHandler);
 
 export default app;
